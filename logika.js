@@ -2,23 +2,25 @@
 'use strict';
 const Logika = (() => {
 const KATEGORI = { // urutan menentukan prioritas pencocokan
+  'Investasi': 'investasi saham reksadana emas antam deposito tabungan crypto kripto bitcoin triv indodax ajaib bareksa',
   'Cicilan': 'cicilan angsuran kredit kpr paylater pinjaman hutang utang leasing',
   'Tagihan': 'listrik pln token air pdam pam internet wifi indihome pulsa kuota paket iuran ipl sewa kontrakan kos bpjs pajak asuransi netflix spotify youtube langganan gas',
   'Anak': 'anak sekolah spp susu popok pampers les mainan buku',
-  'Kesehatan': 'obat dokter apotek klinik rumah sakit vitamin periksa',
-  'Transport': 'bensin pertamax pertalite parkir tol ojek gojek grab gocar goride maxim krl kereta busway transjakarta mrt lrt bus angkot servis bengkel oli ban motor mobil transport ongkos',
-  'Makan': 'makan sarapan siang malam kopi nasi ayam bakso mie warteg jajan snack minum es roti martabak sate resto restoran cafe kafe gofood grabfood shopeefood',
-  'Belanja rumah': 'belanja sayur beras minyak telur galon sabun deterjen alfamart indomaret pasar supermarket dapur bulanan',
-  'Belanja pribadi': 'baju sepatu celana tas shopee tokopedia lazada tiktok skincare kosmetik hp laptop charger cukur',
-  'Hiburan': 'nonton bioskop game topup liburan hotel wisata rekreasi rokok',
-  'Keluarga dan sedekah': 'orang tua ortu ibu bapak mama papa istri suami adik kakak sedekah infaq infak zakat donasi kondangan sumbangan arisan'
+  'Kesehatan': 'obat dokter apotek klinik sakit herbal vitamin periksa',
+  'Transport': 'bensin pertamax pertalite parkir tol ojek gojek grab gocar goride maxim krl kereta busway transjakarta mrt lrt bus angkot servis bengkel oli ban motor mobil transport ongkos kendaraan carwash wash',
+  'Belanja rumah': 'belanja sayur beras minyak telur galon sembako toko hypermart superindo madura sabun deterjen alfamart indomaret pasar supermarket bulanan',
+  'Makan': 'makan sarapan siang malam kopi nasi ayam bakso mie warteg jajan snack minum es roti martabak sate resto restoran solaria cafe kafe gofood grabfood shopeefood warung kedai kantin warkop rm food coffee coffe cappuccino capucinno kitchen chicken burger dimsum kue sop soto gorengan bubur pecel lele bakar',
+  'Belanja pribadi': 'baju sepatu celana tas shopee tokopedia lazada tiktok skincare kosmetik hp laptop charger cukur handphone salon barbershop',
+  'Hiburan': 'nonton bioskop game topup liburan hotel wisata rekreasi rokok bowling timezone',
+  'Keluarga dan sedekah': 'ortu istri suami adik kakak sedekah infaq infak zakat donasi kondangan sumbangan arisan'
 };
 const NAMA = [...Object.keys(KATEGORI), 'Lainnya'];
 const PETA = Object.entries(KATEGORI).map(([k, v]) => [k, new Set(v.split(' '))]);
 const rapi = s => String(s ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
 function kategori(ket, ubahan = {}) {
   const k = rapi(ket); if (Object.hasOwn(ubahan, k)) return ubahan[k];
-  const kata = k.split(/[^a-z0-9]+/); const p = PETA.find(([, s]) => kata.some(w => s.has(w))); return p ? p[0] : 'Lainnya';
+  const cari = t => { const kata = t.split(/[^a-z0-9]+/); return PETA.find(([, s]) => kata.some(w => s.has(w)))?.[0]; };
+  return cari(k.split(' - ')[0]) || cari(k) || 'Lainnya'; // "makan - Rumah X": kata di depan tanda hubung didahulukan
 }
 const kunciBulan = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 const geserBulan = (b, n) => { const [y, m] = b.split('-').map(Number); return kunciBulan(new Date(y, m - 1 + n, 1)); };

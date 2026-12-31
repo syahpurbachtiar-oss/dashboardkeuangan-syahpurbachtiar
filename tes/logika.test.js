@@ -5,7 +5,7 @@ test('ucapan membaca jumlah uang', () => {
     eq(L.ucapan(s), { masuk, n, ket }, s);
 });
 test('kategori otomatis dan ubahan', () => {
-  eq(L.kategori('Bensin motor'), 'Transport'); eq(L.kategori('Token listrik'), 'Tagihan'); eq(L.kategori('banyak hal'), 'Lainnya'); eq(L.kategori('Kopi', { kopi: 'Hiburan' }), 'Hiburan'); eq(L.kategori('constructor'), 'Lainnya');
+  eq(L.kategori('Bensin motor'), 'Transport'); eq(L.kategori('Token listrik'), 'Tagihan'); eq(L.kategori('banyak hal'), 'Lainnya'); eq(L.kategori('Kopi', { kopi: 'Hiburan' }), 'Hiburan'); eq(L.kategori('makan - GRAB FOOD'), 'Makan'); eq(L.kategori('QRIS - Kedai Kopi'), 'Makan'); eq(L.kategori('belanja sembako - toko A'), 'Belanja rumah'); eq(L.kategori('constructor'), 'Lainnya');
 });
 test('ringkasan bulan membawa saldo bulan lalu', () => {
   const T = L.olah([t('Income', 'Gaji', 5000000, 2026, 11, 1), t('Expense', 'Makan', '1000000', 2026, 11, 5), t('Income', 'Gaji', 5000000, 2026, 12, 1), t('Expense', 'Bensin', 500000, 2026, 12, 3)]), r = L.ringkas(T, '2026-12', new Date(2026, 11, 22));

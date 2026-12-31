@@ -32,7 +32,7 @@ function gambar() {
   Sawah.tuju(ada ? R.persen : 1);
 
   const simpan = R.masuk ? Math.round((1 - R.keluar / R.masuk) * 100) : null, dulu = v => lalu.masuk + lalu.keluar ? `${pendekB(lalu.b)}: ${rp(v)}` : '';
-  $('#tiga').innerHTML = `<p><i style="background:var(--masuk)"></i>Masuk<b class="angka">${rp(R.masuk)}</b><span class="kecil">${dulu(lalu.masuk)}</span></p><p><i style="background:var(--keluar)"></i>Keluar<b class="angka">${rp(R.keluar)}</b><span class="kecil">${dulu(lalu.keluar)}</span></p><p>${simpan !== null && simpan < 0 ? 'Lebih besar pasak' : 'Tersimpan'}<b class="angka">${simpan === null ? '\u2013' : Math.abs(simpan) + '%'}</b><span class="kecil">${simpan === null ? 'Belum ada uang masuk' : 'dari uang masuk'}</span></p>`;
+  $('#tiga').innerHTML = `<p><i style="background:var(--masuk)"></i>Masuk<b class="angka">${rp(R.masuk)}</b><span class="kecil">${dulu(lalu.masuk)}</span></p><p><i style="background:var(--keluar)"></i>Keluar<b class="angka">${rp(R.keluar)}</b><span class="kecil">${dulu(lalu.keluar)}</span></p><p>${simpan !== null && simpan < 0 ? 'Lebih boros dari pemasukan' : 'Tersimpan'}<b class="angka">${simpan === null ? '\u2013' : Math.abs(simpan) + '%'}</b><span class="kecil">${simpan === null ? 'Belum ada uang masuk' : 'dari uang masuk'}</span></p>`;
   gambarLaju(); gambarKategori(); gambarBatang(); gambarDaftar(); gambarRencana(); gambarStatus();
 }
 function gambarStatus() {
@@ -67,7 +67,7 @@ new ResizeObserver(() => R && gambarLaju()).observe($('#grafik'));
 
 function gambarKategori() {
   const k = Object.entries(R.kat).sort((a, b) => b[1] - a[1]), maks = k[0]?.[1] || 1; $('#kategori').hidden = !k.length; if (!k.length) return;
-  $('#judulKategori').textContent = `${k[0][0]} paling banyak menghabiskan uang, ${Math.round(k[0][1] / R.keluar * 100)}% dari pengeluaran`;
+  $('#judulKategori').textContent = k[0][0] === 'Lainnya' ? `${Math.round(k[0][1] / R.keluar * 100)}% pengeluaran belum dikenali. Ketuk Lainnya untuk memilahnya` : `${k[0][0]} paling banyak menghabiskan uang, ${Math.round(k[0][1] / R.keluar * 100)}% dari pengeluaran`;
   $('#kategori ul').innerHTML = k.map(([n, v]) => { const l = lalu.kat[n] || 0; return `<li><button type="button" data-kat="${n}"><span>${n}</span><span class="angka">${rp(v)}</span><span class="rel"><span class="isian" style="width:${v / maks * 100}%"></span></span><small>${!lalu.keluar ? Math.round(v / R.keluar * 100) + '% dari pengeluaran' : l ? R.ini ? `${namaB(lalu.b)}: ${rp(l)}` : `${v >= l ? 'Naik' : 'Turun'} ${rp(Math.abs(v - l))} dari ${namaB(lalu.b)}` : `Tidak ada di ${namaB(lalu.b)}`}</small></button></li>`; }).join('');
 }
 function gambarBatang() {
