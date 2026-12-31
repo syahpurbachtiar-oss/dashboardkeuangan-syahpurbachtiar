@@ -1,520 +1,196 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finance & Investment Dashboard - 3D Edition</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        /* Custom scrollbar untuk kesan modern */
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-        
-        /* Animasi 3D Button Push */
-        .btn-3d {
-            transition: all 0.15s ease;
-        }
-        .btn-3d:active {
-            transform: translateY(4px);
-            box-shadow: 0 0px 0 0 transparent !important;
-        }
-    </style>
+<meta charset="utf-8">
+<title>Dashboard Keuangan</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e9e6e1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b4425'/%3E%3Cpath d='M5 23c6 0 5-5 11-5s5-7 11-7M5 16c5 0 4-5 9-5' fill='none' stroke='%23b9e05a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="huruf/mona.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://script.google.com">
+<style>
+@font-face{font-family:Mona;src:url(huruf/mona.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap}
+:root{color-scheme:light;--tinta:#16301b;--redup:#56665a;--garis:#e2e7e0;--lembut:#f1f4ee;--hijau:#1b4425;--padi:#b9e05a;--masuk:#1f6fb2;--keluar:#c4532b;--gabah:#f5c93a;--sisi:max(5vw,20px,calc((100vw - 1240px)/2))}
+*{box-sizing:border-box;min-width:0}
+html{background:#fff}
+body{margin:0;color:var(--tinta);background:#fff;font:450 16px/1.5 Mona,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+h2{font-size:clamp(27px,3.3vw,44px);font-weight:750;line-height:1.08;letter-spacing:-.022em;text-wrap:balance;max-width:20em}
+h3{font-size:19px;font-weight:700;line-height:1.25}
+.angka{font-weight:700;white-space:nowrap}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--masuk);outline-offset:2px}
+[hidden]{display:none!important}
+.tombol{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border:0;border-radius:99px;background:var(--tinta);color:#fff;font-weight:650}
+.tombol:hover{background:#25492d}.tombol:disabled{opacity:.55;cursor:default}
+.tombol.muda{background:var(--lembut);color:var(--tinta)}.tombol.muda:hover{background:#e4eadf}
+.ikon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pita{padding:clamp(48px,6vw,92px) var(--sisi)}.pita>*{max-width:1240px;margin-inline:auto}
+.kecil{font-size:14px;color:var(--redup)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#menu{position:fixed;z-index:20;right:var(--sisi);top:16px;display:flex;gap:2px;padding:5px;border-radius:99px;background:#fff;box-shadow:0 6px 26px #16301b24}
+#menu a,#menu button{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 17px;border:0;border-radius:99px;background:none;color:inherit;text-decoration:none;font-weight:600;font-size:15px}
+#menu a:hover{background:var(--lembut)}#menu a[aria-current]{background:var(--lembut)}
+#menu #catat{background:var(--tinta);color:#fff}#menu a .ikon{display:none}
+@media(max-width:700px){#menu{top:auto;bottom:max(12px,env(safe-area-inset-bottom));left:12px;right:12px;border-radius:24px}
+#menu a,#menu button{flex:1;flex-direction:column;justify-content:center;gap:2px;min-height:56px;padding:0 2px;font-size:13px;border-radius:19px}#menu a .ikon{display:block}}
+
+#atas{position:relative;height:max(560px,82svh);overflow:hidden;background:#dfe0df;isolation:isolate}
+#atas img,#kanvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 34%}
+#kanvas{opacity:0;transition:opacity .4s}#kanvas.siap{opacity:1}
+#atas::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 95% at 0 0,#f3ede8f5 0,#f3ede8d0 34%,#f3ede800 66%)}
+#atas .isi{position:relative;z-index:1;padding:20px var(--sisi)}
+.pilih{display:flex;align-items:center;gap:2px;margin-left:-10px}
+.pilih button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:none}.pilih button:hover{background:#16301b14}.pilih button:disabled{opacity:.25}
+.pilih b{font-weight:700;font-size:17px;min-width:7.4em;text-align:center}
+#atas h1{font-size:18px;font-weight:600;margin-top:clamp(14px,4vh,44px)}
+#saldo{font-size:min(clamp(56px,8.4vw,124px),calc((100vw - 40px)/var(--n,11)/.61));font-weight:800;font-stretch:112%;line-height:1;letter-spacing:-.045em;white-space:nowrap;margin:6px 0 12px -.03em}
+#atas .aman{font-size:clamp(17px,1.5vw,21px);line-height:1.4;max-width:25em;font-weight:550}
+#air{position:absolute;z-index:1;right:var(--sisi);bottom:44px;padding:9px 16px;border-radius:99px;background:#fff;font-size:15px;font-weight:600}
+@media(max-width:700px){#atas img{object-position:top}#atas{height:max(540px,80svh)}#atas::after{background:linear-gradient(#f3ede8e6,#f3ede8b0 34%,#f3ede800 56%)}#atas .isi{padding-top:10px}#atas h1{margin-top:4px}#air{right:auto;left:var(--sisi);bottom:42px}}
+#kepala{padding:22px var(--sisi) 0;max-width:calc(1240px + 2*var(--sisi));margin:auto}
+
+#lembar{position:relative;z-index:2;margin-top:-28px;border-radius:28px 28px 0 0;background:#fff}
+#tiga{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:18px 32px;padding:clamp(30px,3.6vw,50px) var(--sisi) 0;max-width:calc(1240px + 2*var(--sisi));margin:auto}
+#tiga b{display:block;font-size:clamp(23px,2.9vw,40px);font-weight:750;line-height:1.15;letter-spacing:-.025em}
+#tiga i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px}
+@media(max-width:700px){#tiga{grid-template-columns:1fr 1fr}#tiga>:last-child{grid-column:1/-1}}
+
+#laju svg{display:block;width:100%;height:clamp(230px,30vw,360px);margin-top:26px;touch-action:pan-y;cursor:crosshair;overflow:visible}
+#laju text{font-size:13px;fill:var(--redup);font-weight:550}
+#hari{min-height:24px;margin-top:12px}
+
+#kategori{background:var(--hijau);color:#f0f6e8}#kategori .kecil{color:#c3d6bf}
+#kategori ul{margin-top:30px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:4px 56px}
+#kategori button{display:grid;grid-template-columns:1fr auto;gap:4px 14px;width:100%;padding:12px 0;border:0;background:none;text-align:left;font-size:17px;font-weight:600}
+#kategori button:hover .isian{background:#d3f27f}
+.rel{grid-column:1/-1;position:relative;height:12px;border-radius:4px;background:#ffffff1c}.isian{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--padi)}
+#kategori small{grid-column:1/-1;font-size:14px;color:#c3d6bf;font-weight:500}
+
+#batang{display:flex;gap:clamp(4px,1vw,14px);margin-top:28px}
+#batang button{flex:1;border:0;background:none;padding:8px 0 6px;border-radius:14px;font-size:14px;font-weight:600}
+#batang button:hover{background:var(--lembut)}#batang [aria-pressed=true]{background:var(--lembut);font-weight:750}
+#batang span{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:clamp(170px,20vw,250px);margin-bottom:8px;border-bottom:1px solid var(--garis)}
+#batang i{width:min(38%,26px);border-radius:4px 4px 0 0;min-height:2px}
+.kunci{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:12px;font-size:15px}.kunci i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px}
+
+#saring{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;margin:22px 0 6px}
+.kolom{width:100%;min-height:50px;padding:0 12px;border:1.5px solid #c6cfc4;border-radius:14px;background:#fff;font-size:16px}
+@media(max-width:700px){#saring{grid-template-columns:1fr 1fr}#saring input{grid-column:1/-1}}
+#daftar h3{display:flex;justify-content:space-between;gap:12px;padding:26px 0 8px;font-size:15px;color:var(--redup);font-weight:650;border-bottom:1px solid var(--garis)}
+#daftar button{display:grid;grid-template-columns:1fr auto;gap:0 16px;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--garis);background:none;text-align:left}
+#daftar button:hover{background:var(--lembut)}#daftar button b{font-weight:600;overflow-wrap:anywhere}#daftar .angka{align-self:center;grid-row:span 2}#daftar .plus{color:var(--masuk)}
+
+.barisjudul{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px}
+#anggaran ul,#rutin ul{margin-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:0 56px}
+#anggaran li button{display:grid;grid-template-columns:1fr auto;gap:6px 14px;width:100%;padding:14px 0;border:0;border-bottom:1px solid var(--garis);background:none;text-align:left}
+#anggaran .rel{background:#e6ebe3}#anggaran .isian{background:#4f8f2a}#anggaran .lewat .isian{background:var(--keluar)}
+#anggaran .kini{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--tinta)}
+#target{background:var(--gabah)}#target .kecil{color:#4d3f08}
+#target ul{margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+#target li button{width:100%;padding:22px;border:0;border-radius:22px;background:#fff;text-align:left}#target li b{display:block;font-size:32px;font-weight:750;letter-spacing:-.03em;margin:8px 0 10px}#target .rel{background:#eee8d2;margin-bottom:10px}#target .isian{background:var(--tinta)}
+#rutin li{display:grid;grid-template-columns:52px 1fr auto;gap:0 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--garis)}
+#rutin .tgl{font-size:27px;font-weight:750;letter-spacing:-.03em}
+
+dialog{border:0;padding:0;width:min(480px,100vw);max-width:none;border-radius:28px;color:inherit;background:#fff;box-shadow:0 30px 90px #0d1f1255}dialog::backdrop{background:#0d1f1299}
+dialog form{display:grid;gap:16px;padding:22px}dialog .barisjudul{align-items:center}dialog h2{font-size:25px}
+dialog .tutup{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:var(--lembut)}
+dialog label{font-weight:650;display:block;margin-bottom:6px;font-size:15px}
+@media(max-width:700px){dialog{margin:auto 0 0;border-radius:28px 28px 0 0;max-height:94dvh}dialog form{padding-bottom:max(22px,env(safe-area-inset-bottom))}}
+.dua{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:99px;background:var(--lembut)}
+.dua input,.keping input{position:absolute;opacity:0}.dua label{margin:0}.dua span{display:grid;place-items:center;min-height:46px;border-radius:99px;cursor:pointer}
+.dua input:checked+span{color:#fff;background:var(--keluar)}.dua input[value=Income]:checked+span{background:var(--masuk)}
+.dua input:focus-visible+span,.keping input:focus-visible+span{outline:3px solid var(--tinta);outline-offset:2px}
+.uang{display:flex;align-items:baseline;gap:8px;border-bottom:2px solid var(--tinta);font-size:44px;font-weight:750;letter-spacing:-.03em}.uang input{border:0;width:100%;outline:0;background:none;padding:4px 0}
+.uang:focus-within{border-color:var(--masuk)}
+.keping{display:flex;flex-wrap:wrap;gap:8px}.keping button,.keping span{display:grid;place-items:center;min-height:44px;padding:0 15px;border:0;border-radius:99px;background:var(--lembut);font-size:15px;font-weight:600;cursor:pointer}.keping input:checked+span{background:var(--tinta);color:#fff}.keping label{margin:0}
+.aksi{display:flex;gap:10px}.aksi .tombol{flex:1}.aksi .bulat{flex:none;width:52px;padding:0}
+.dengar{background:var(--keluar)!important;color:#fff!important}
+.salah{color:#a33712;font-weight:600;font-size:15px}
+#kabar{position:fixed;z-index:40;left:50%;bottom:104px;transform:translate(-50%,20px);padding:12px 20px;border-radius:99px;background:var(--tinta);color:#fff;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:.25s;width:max-content;max-width:90vw}#kabar.tampil{opacity:1;transform:translate(-50%,0)}
+@media(max-width:700px){main{padding-bottom:84px}}
+</style>
 </head>
-<body class="bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-slate-50 via-gray-100 to-slate-200 font-sans text-gray-800 min-h-screen">
+<body>
+<nav id="menu" aria-label="Menu utama">
+<a href="#ringkasan"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M5 15c3 0 3-4 6-4s3-5 8-5"/></svg>Ringkasan</a>
+<a href="#transaksi"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Transaksi</a>
+<a href="#rencana"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 5h13l-3 4 3 4H5"/></svg>Rencana</a>
+<button type="button" id="catat"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Catat</button>
+</nav>
 
-    <div class="flex h-screen overflow-hidden">
-        <!-- Sidebar dengan efek Glass/Floating 3D -->
-        <aside class="w-64 bg-slate-900/95 backdrop-blur-xl text-white hidden md:flex flex-col z-20 shadow-[10px_0_30px_rgba(0,0,0,0.15)] border-r border-white/10">
-            <div class="p-6 text-2xl font-bold border-b border-slate-800 flex items-center shadow-sm">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center mr-3 shadow-[0_4px_10px_rgba(59,130,246,0.5)] transform -rotate-6">
-                    <i class="fa-solid fa-wallet text-white"></i>
-                </div>
-                FinDash
-            </div>
-            <nav class="flex-1 p-4 space-y-3">
-                <a href="#" id="nav-overview" onclick="switchTab('overview')" class="block p-3 bg-gradient-to-r from-blue-600 to-blue-500 text-white rounded-xl shadow-[0_4px_15px_rgba(37,99,235,0.4)] transform transition hover:-translate-y-1"><i class="fa-solid fa-chart-pie mr-3"></i>Global Overview</a>
-                <a href="#" id="nav-cashflow" onclick="switchTab('cashflow')" class="block p-3 hover:bg-slate-800 hover:shadow-inner text-gray-300 rounded-xl transition"><i class="fa-solid fa-money-bill-transfer mr-3"></i>Cash Flow</a>
-            </nav>
-        </aside>
+<main>
+<header id="atas" data-di="ringkasan">
+<picture><source media="(max-aspect-ratio:9/10)" srcset="gambar/sawah_hp.webp"><img src="gambar/sawah.webp" alt="Sawah terasering saat pagi. Makin banyak uang tersisa, makin banyak petak yang berair." fetchpriority="high"></picture>
+<canvas id="kanvas" aria-hidden="true"></canvas>
+<div class="isi">
+<div class="pilih" data-pilih></div>
+<h1 id="labelSaldo">Saldo sekarang</h1>
+<p id="saldo" aria-live="polite">Memuat</p>
+<p class="aman" id="aman"></p>
+</div>
+<p id="air" hidden></p>
+</header>
+<div id="kepala" hidden><div class="pilih" data-pilih></div></div>
 
-        <main class="flex-1 overflow-y-auto p-4 pb-24 md:p-8 md:pb-8 perspective-1000">
-            
-            <div id="overview-section" class="transition-all duration-500">
-                <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-                    <h1 class="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-slate-800 to-slate-500 drop-shadow-sm">Global Overview</h1>
-                    <div class="relative group">
-                        <div class="absolute -inset-1 bg-gradient-to-r from-blue-600 to-cyan-500 rounded-full blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
-                        <span id="net-worth-display" class="relative bg-white text-blue-800 px-6 py-3 rounded-full font-bold text-sm md:text-base shadow-[0_4px_15px_rgba(0,0,0,0.05)] border border-blue-100 inline-flex items-center">
-                            <i class="fa-solid fa-gem text-blue-500 mr-2"></i> Net Worth: Menghitung...
-                        </span>
-                    </div>
-                </header>
+<div id="lembar">
+<div data-di="ringkasan">
+<section id="tiga" aria-label="Ringkasan bulan"></section>
+<section class="pita" id="laju"><h2 id="judulLaju"></h2><svg id="grafik" role="img" tabindex="0" aria-label="Total pengeluaran dari hari ke hari"></svg><div class="kunci" id="kunciLaju"></div><p id="hari" class="kecil" aria-live="polite"></p></section>
+<section class="pita" id="kategori"><h2 id="judulKategori"></h2><ul></ul></section>
+<section class="pita"><h2 id="judulBatang"></h2><div id="batang"></div><div class="kunci"><span><i style="background:var(--masuk)"></i>Masuk</span><span><i style="background:var(--keluar)"></i>Keluar</span></div><p class="kecil" id="ketBatang" style="margin-top:8px"></p></section>
+</div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
-                    <!-- Income Card 3D -->
-                    <div class="relative bg-gradient-to-br from-emerald-400 to-green-600 p-6 rounded-3xl shadow-[0_10px_20px_rgba(16,185,129,0.3),_inset_0_2px_0_rgba(255,255,255,0.4)] transform transition-transform duration-300 hover:-translate-y-2 hover:shadow-[0_20px_40px_rgba(16,185,129,0.4),_inset_0_2px_0_rgba(255,255,255,0.4)] text-white overflow-hidden border border-green-400/50">
-                        <div class="absolute -right-8 -top-8 w-32 h-32 bg-white/20 rounded-full blur-2xl"></div>
-                        <div class="absolute -left-8 -bottom-8 w-24 h-24 bg-black/10 rounded-full blur-xl"></div>
-                        <div class="relative z-10 flex justify-between items-start">
-                            <div>
-                                <h3 class="text-green-50 text-sm font-semibold uppercase tracking-wider">Total Pemasukan</h3>
-                                <p id="income-display" class="text-3xl font-bold text-white mt-2 drop-shadow-md">Rp 0</p>
-                            </div>
-                            <div class="bg-white/20 p-3 rounded-2xl backdrop-blur-sm shadow-inner">
-                                <i class="fa-solid fa-arrow-trend-up text-2xl text-white"></i>
-                            </div>
-                        </div>
-                    </div>
+<section class="pita" data-di="transaksi" hidden>
+<div class="barisjudul"><h2 id="judulTransaksi">Transaksi</h2><button type="button" class="tombol muda" id="unduh">Unduh CSV</button></div>
+<div id="saring"><input class="kolom" type="search" id="cari" placeholder="Cari di semua bulan" aria-label="Cari transaksi"><select class="kolom" id="sTipe" aria-label="Tipe"><option value="">Semua tipe</option><option value="Income">Masuk</option><option value="Expense">Keluar</option></select><select class="kolom" id="sKat" aria-label="Kategori"></select></div>
+<div id="daftar"></div>
+</section>
 
-                    <!-- Expense Card 3D -->
-                    <div class="relative bg-gradient-to-br from-rose-400 to-red-600 p-6 rounded-3xl shadow-[0_10px_20px_rgba(225,29,72,0.3),_inset_0_2px_0_rgba(255,255,255,0.4)] transform transition-transform duration-300 hover:-translate-y-2 hover:shadow-[0_20px_40px_rgba(225,29,72,0.4),_inset_0_2px_0_rgba(255,255,255,0.4)] text-white overflow-hidden border border-red-400/50">
-                        <div class="absolute -right-8 -top-8 w-32 h-32 bg-white/20 rounded-full blur-2xl"></div>
-                        <div class="absolute -left-8 -bottom-8 w-24 h-24 bg-black/10 rounded-full blur-xl"></div>
-                        <div class="relative z-10 flex justify-between items-start">
-                            <div>
-                                <h3 class="text-red-50 text-sm font-semibold uppercase tracking-wider">Total Pengeluaran</h3>
-                                <p id="expense-display" class="text-3xl font-bold text-white mt-2 drop-shadow-md">Rp 0</p>
-                            </div>
-                            <div class="bg-white/20 p-3 rounded-2xl backdrop-blur-sm shadow-inner">
-                                <i class="fa-solid fa-arrow-trend-down text-2xl text-white"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+<div data-di="rencana" hidden>
+<section class="pita" id="anggaran"><h2 id="judulAnggaran"></h2><p class="kecil" style="margin-top:10px">Ketuk kategori untuk mengatur batasnya. Garis tegak menandai posisi hari ini.</p><ul></ul></section>
+<section class="pita" id="target"><div class="barisjudul"><h2>Target tabungan</h2><button type="button" class="tombol" id="tambahTarget">Buat target</button></div><ul></ul></section>
+<section class="pita" id="rutin"><h2 id="judulRutin"></h2><ul></ul><p class="kecil" style="margin-top:16px">Dikenali otomatis dari pengeluaran yang muncul sebulan sekali dengan jumlah mirip, minimal tiga bulan.</p></section>
+</div>
+<p class="kecil" id="status" style="padding:0 var(--sisi) 30px;max-width:calc(1240px + 2*var(--sisi));margin:auto"></p>
+</div>
+</main>
 
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    <!-- Form 3D Card -->
-                    <div class="bg-white p-8 rounded-3xl shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-gray-100 transform transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_15px_50px_rgba(0,0,0,0.1)] relative">
-                        <div class="absolute inset-x-0 top-0 h-2 bg-gradient-to-r from-blue-500 to-cyan-400 rounded-t-3xl"></div>
-                        <h2 class="text-2xl font-bold mb-6 text-gray-800">Catat Transaksi</h2>
-                        <form id="transaction-form" class="space-y-5">
-                            <div>
-                                <label class="block text-sm font-bold text-gray-600 mb-1">Tipe Transaksi</label>
-                                <div class="relative">
-                                    <select name="type" id="form-type" class="w-full p-3 bg-gray-50 border-2 border-transparent rounded-xl focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-100 transition shadow-inner appearance-none cursor-pointer text-gray-700 font-medium" required>
-                                        <option value="Income">Pemasukan</option>
-                                        <option value="Expense">Pengeluaran</option>
-                                    </select>
-                                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
-                                        <i class="fa-solid fa-chevron-down text-sm"></i>
-                                    </div>
-                                </div>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-bold text-gray-600 mb-1">Deskripsi</label>
-                                <input type="text" name="category" id="form-desc" placeholder="Contoh: Gaji, Makan..." class="w-full p-3 bg-gray-50 border-2 border-transparent rounded-xl focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-100 transition shadow-inner font-medium text-gray-700" required>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-bold text-gray-600 mb-1">Jumlah (Rp)</label>
-                                <div class="relative">
-                                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-500 font-bold">Rp</span>
-                                    <input type="number" name="amount" id="form-amount" placeholder="50000" class="w-full p-3 pl-12 bg-gray-50 border-2 border-transparent rounded-xl focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-100 transition shadow-inner font-medium text-gray-700" required>
-                                </div>
-                            </div>
-                            
-                            <div class="flex space-x-3 pt-4">
-                                <!-- Tombol 3D Simpan -->
-                                <button type="submit" id="submit-btn" class="btn-3d flex-1 bg-gradient-to-b from-blue-500 to-blue-600 text-white font-bold py-3 px-4 rounded-xl shadow-[0_6px_0_#1e3a8a,0_10px_20px_rgba(37,99,235,0.4)] hover:from-blue-400 hover:to-blue-500 border border-blue-400">
-                                    <i class="fa-solid fa-floppy-disk mr-2"></i>Simpan
-                                </button>
-                                <!-- Tombol 3D Voice -->
-                                <button type="button" id="voice-btn" class="btn-3d bg-gradient-to-b from-gray-100 to-gray-200 text-gray-700 font-bold py-3 px-5 rounded-xl shadow-[0_6px_0_#9ca3af,0_10px_20px_rgba(0,0,0,0.1)] border border-white hover:from-white hover:to-gray-100" title="Catat dengan Suara">
-                                    <i class="fa-solid fa-microphone text-lg text-blue-600 drop-shadow-sm"></i>
-                                </button>
-                            </div>
-                        </form>
-                        <div id="success-msg" class="absolute top-4 right-4 bg-green-500 text-white px-4 py-2 rounded-xl shadow-lg font-bold transform transition-all duration-300 opacity-0 translate-y-[-20px] pointer-events-none flex items-center">
-                            <i class="fa-solid fa-check-circle mr-2"></i> Tersimpan!
-                        </div>
-                    </div>
+<dialog id="dCatat" aria-labelledby="jCatat"><form>
+<div class="barisjudul"><h2 id="jCatat">Catat transaksi</h2><button type="button" class="tutup" aria-label="Tutup"><svg class="ikon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="dua" role="radiogroup" aria-label="Tipe transaksi"><label><input type="radio" name="type" value="Expense" checked><span>Keluar</span></label><label><input type="radio" name="type" value="Income"><span>Masuk</span></label></div>
+<div><label for="jumlah">Jumlah</label><div class="uang">Rp<input id="jumlah" inputmode="numeric" autocomplete="off" placeholder="0" required data-uang></div></div>
+<div><label for="ket">Untuk apa</label><input class="kolom" id="ket" autocomplete="off" placeholder="Contoh: makan siang" required maxlength="120"><p class="kecil" id="tebak" style="margin-top:6px;min-height:21px"></p></div>
+<div class="keping" id="sering" aria-label="Sering dicatat"></div>
+<p class="salah" id="galat" role="alert" hidden></p>
+<div class="aksi"><button type="button" class="tombol muda bulat" id="suara" aria-label="Isi dengan suara"><svg class="ikon" viewBox="0 0 24 24"><path d="M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3"/></svg></button><button class="tombol" id="simpan">Simpan</button></div>
+</form></dialog>
 
-                    <!-- Pie Chart 3D Card -->
-                    <div class="bg-white p-8 rounded-3xl shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-gray-100 transform transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_15px_50px_rgba(0,0,0,0.1)] flex flex-col">
-                        <h2 id="pie-title" class="text-xl font-bold mb-6 text-gray-700 text-center bg-gray-50 py-2 rounded-lg shadow-inner border border-gray-100">Rasio Pemasukan vs Pengeluaran</h2>
-                        <div class="relative flex-1 min-h-[250px] w-full flex items-center justify-center">
-                            <!-- Efek bayangan di bawah chart untuk kesan melayang -->
-                            <div class="absolute inset-0 bg-gradient-to-b from-transparent to-gray-100/50 rounded-full scale-75 translate-y-10 blur-xl z-0"></div>
-                            <canvas id="pieChart" class="relative z-10 drop-shadow-xl"></canvas>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<dialog id="dKat" aria-labelledby="jKat"><form method="dialog">
+<div class="barisjudul"><h2 id="jKat"></h2><button class="tutup" value="" aria-label="Tutup"><svg class="ikon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<p id="rincian"></p><div class="keping" id="pilihKat"></div><p class="kecil" id="ketKat"></p>
+</form></dialog>
 
-            <!-- Bagian Cash Flow -->
-            <div id="cashflow-section" class="hidden transition-all duration-500">
-                <header class="mb-8">
-                    <h1 class="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-slate-800 to-slate-500 drop-shadow-sm">Detail Cash Flow</h1>
-                    <p class="text-gray-500 mt-2 text-sm font-medium">Analisis pergerakan dana & riwayat transaksi</p>
-                </header>
+<dialog id="dBatas" aria-labelledby="jBatas"><form>
+<div class="barisjudul"><h2 id="jBatas"></h2><button type="button" class="tutup" aria-label="Tutup"><svg class="ikon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div><label for="batas">Batas per bulan</label><div class="uang">Rp<input id="batas" inputmode="numeric" autocomplete="off" placeholder="0" data-uang></div><p class="kecil" id="rata" style="margin-top:8px"></p></div>
+<div class="aksi"><button type="button" class="tombol muda" data-hapus>Hapus batas</button><button class="tombol">Simpan</button></div>
+</form></dialog>
 
-                <!-- Bar Chart 3D Card -->
-                <div class="bg-white p-6 md:p-8 rounded-3xl shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-gray-100 mb-8 transform transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_15px_50px_rgba(0,0,0,0.1)]">
-                    <h2 class="text-2xl font-bold mb-6 text-gray-800 flex items-center"><i class="fa-solid fa-chart-column text-blue-500 mr-3"></i>Statistik Bulanan</h2>
-                    <div class="relative h-72 md:h-96 w-full">
-                        <canvas id="barChart"></canvas>
-                    </div>
-                </div>
+<dialog id="dTarget" aria-labelledby="jTarget"><form>
+<div class="barisjudul"><h2 id="jTarget"></h2><button type="button" class="tutup" aria-label="Tutup"><svg class="ikon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div><label for="tNama">Nama target</label><input class="kolom" id="tNama" required maxlength="60" placeholder="Contoh: dana darurat"></div>
+<div><label for="tJumlah">Butuh berapa</label><input class="kolom" id="tJumlah" inputmode="numeric" required placeholder="10.000.000" data-uang></div>
+<div><label for="tAda">Sudah terkumpul</label><input class="kolom" id="tAda" inputmode="numeric" placeholder="0" data-uang></div>
+<div><label for="tKapan">Selesai bulan apa (boleh kosong)</label><input class="kolom" id="tKapan" type="month"></div>
+<div class="aksi"><button type="button" class="tombol muda" data-hapus>Hapus target</button><button class="tombol">Simpan</button></div>
+</form></dialog>
+<div id="kabar" role="status"></div>
 
-                <!-- Table 3D Card -->
-                <div class="bg-white rounded-3xl shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-gray-100 overflow-hidden transform transition-all duration-300 hover:shadow-[0_15px_50px_rgba(0,0,0,0.1)]">
-                    <div class="p-6 border-b border-gray-100 bg-gradient-to-b from-gray-50 to-white">
-                        <h2 class="text-2xl font-bold text-gray-800"><i class="fa-solid fa-clock-rotate-left text-blue-500 mr-3"></i>Riwayat Transaksi</h2>
-                    </div>
-                    <div class="overflow-x-auto p-4">
-                        <table class="min-w-full divide-y divide-gray-200 rounded-xl overflow-hidden shadow-sm border border-gray-100">
-                            <thead class="bg-slate-800 text-white">
-                                <tr>
-                                    <th class="px-5 py-4 text-left text-xs font-bold uppercase tracking-wider">Waktu</th>
-                                    <th class="px-5 py-4 text-left text-xs font-bold uppercase tracking-wider">Tipe</th>
-                                    <th class="px-5 py-4 text-left text-xs font-bold uppercase tracking-wider">Deskripsi</th>
-                                    <th class="px-5 py-4 text-right text-xs font-bold uppercase tracking-wider">Jumlah (Rp)</th>
-                                </tr>
-                            </thead>
-                            <tbody id="table-body" class="bg-white divide-y divide-gray-100">
-                                <!-- Data injected here -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </main>
-    </div>
-
-    <!-- Mobile Navigation 3D Floating -->
-    <nav class="md:hidden fixed bottom-6 left-6 right-6 bg-white/90 backdrop-blur-xl border border-white/40 flex justify-around p-3 z-50 rounded-2xl shadow-[0_15px_35px_rgba(0,0,0,0.2)]">
-        <a href="#" id="nav-overview-mobile" onclick="switchTab('overview')" class="flex flex-col items-center text-blue-600 transition transform hover:-translate-y-1">
-            <div class="bg-blue-100 p-2 rounded-xl mb-1 shadow-inner"><i class="fa-solid fa-chart-pie text-xl"></i></div>
-            <span class="text-[11px] font-bold">Overview</span>
-        </a>
-        <a href="#" id="nav-cashflow-mobile" onclick="switchTab('cashflow')" class="flex flex-col items-center text-gray-400 transition transform hover:-translate-y-1">
-            <div class="p-2 rounded-xl mb-1"><i class="fa-solid fa-money-bill-transfer text-xl"></i></div>
-            <span class="text-[11px] font-bold">Cash Flow</span>
-        </a>
-    </nav>
-
-    <script>
-        const scriptURL = 'https://script.google.com/macros/s/AKfycbyz2GVcj7zpDwsYuGvF-quo2tRJIMNTTrqRoZv_F5nk6IIDJV15RUfhJ7VNfgrksLYfiA/exec'; 
-        
-        const form = document.getElementById('transaction-form');
-        const btn = document.getElementById('submit-btn');
-        const msg = document.getElementById('success-msg');
-        
-        const typeInput = document.getElementById('form-type');
-        const descInput = document.getElementById('form-desc');
-        const amountInput = document.getElementById('form-amount');
-        const voiceBtn = document.getElementById('voice-btn');
-        const pieTitle = document.getElementById('pie-title');
-
-        let pieChartInstance = null;
-        let barChartInstance = null;
-
-        // Custom function to show toast message
-        function showSuccessToast() {
-            msg.style.opacity = '1';
-            msg.style.transform = 'translateY(0)';
-            setTimeout(() => {
-                msg.style.opacity = '0';
-                msg.style.transform = 'translateY(-20px)';
-            }, 3000);
-        }
-
-        // --- 1. FITUR VOICE RECOGNITION ---
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (SpeechRecognition) {
-            const recognition = new SpeechRecognition();
-            recognition.lang = 'id-ID'; 
-            recognition.interimResults = false;
-
-            voiceBtn.addEventListener('click', () => {
-                recognition.start();
-                voiceBtn.innerHTML = '<i class="fa-solid fa-microphone fa-beat-fade text-xl text-red-500 drop-shadow-sm"></i>'; 
-            });
-
-            recognition.addEventListener('result', (e) => {
-                const transcript = e.results[0][0].transcript.toLowerCase();
-                
-                if (transcript.includes('pemasukan')) {
-                    typeInput.value = 'Income';
-                } else {
-                    typeInput.value = 'Expense'; 
-                }
-
-                let amount = 0;
-                const numberMatch = transcript.match(/\d+/g); 
-                if (numberMatch) {
-                    amount = parseInt(numberMatch.join(''));
-                    if (transcript.includes('ribu')) amount *= 1000;
-                    if (transcript.includes('juta')) amount *= 1000000;
-                }
-                amountInput.value = amount > 0 ? amount : '';
-
-                let desc = transcript
-                    .replace(/pemasukan|pengeluaran/gi, '') 
-                    .replace(/[0-9]/g, '') 
-                    .replace(/ribu|juta|rupiah|rp/gi, '') 
-                    .replace(/\./g, '') 
-                    .replace(/\s+/g, ' ') 
-                    .trim();
-                
-                descInput.value = desc || 'Transaksi Suara';
-
-                voiceBtn.innerHTML = '<i class="fa-solid fa-microphone text-lg text-blue-600 drop-shadow-sm"></i>';
-
-                if(amount > 0) {
-                    btn.click();
-                } else {
-                    alert("Sistem menangkap ucapan: '" + transcript + "'. Namun jumlah uang tidak terdeteksi. Silakan lengkapi manual lalu klik Simpan.");
-                }
-            });
-
-            recognition.addEventListener('end', () => {
-                voiceBtn.innerHTML = '<i class="fa-solid fa-microphone text-lg text-blue-600 drop-shadow-sm"></i>';
-            });
-            recognition.addEventListener('error', () => {
-                voiceBtn.innerHTML = '<i class="fa-solid fa-microphone text-lg text-blue-600 drop-shadow-sm"></i>';
-                alert("Gagal mendeteksi suara. Pastikan Anda mengizinkan akses mikrofon di browser.");
-            });
-        } else {
-            voiceBtn.style.display = 'none'; 
-        }
-
-        // --- 2. FUNGSI NAVIGASI TAB ---
-        function switchTab(tabId) {
-            document.getElementById('overview-section').classList.add('hidden');
-            document.getElementById('cashflow-section').classList.add('hidden');
-            
-            // Reset Sidebar Desktop
-            document.getElementById('nav-overview').className = "block p-3 hover:bg-slate-800 hover:shadow-inner text-gray-300 rounded-xl transition";
-            document.getElementById('nav-cashflow').className = "block p-3 hover:bg-slate-800 hover:shadow-inner text-gray-300 rounded-xl transition";
-            
-            // Reset Nav Mobile
-            document.getElementById('nav-overview-mobile').className = "flex flex-col items-center text-gray-400 transition transform hover:-translate-y-1";
-            document.getElementById('nav-overview-mobile').innerHTML = '<div class="p-2 rounded-xl mb-1"><i class="fa-solid fa-chart-pie text-xl"></i></div><span class="text-[11px] font-bold">Overview</span>';
-            document.getElementById('nav-cashflow-mobile').className = "flex flex-col items-center text-gray-400 transition transform hover:-translate-y-1";
-            document.getElementById('nav-cashflow-mobile').innerHTML = '<div class="p-2 rounded-xl mb-1"><i class="fa-solid fa-money-bill-transfer text-xl"></i></div><span class="text-[11px] font-bold">Cash Flow</span>';
-
-            if(tabId === 'overview') {
-                document.getElementById('overview-section').classList.remove('hidden');
-                document.getElementById('nav-overview').className = "block p-3 bg-gradient-to-r from-blue-600 to-blue-500 text-white rounded-xl shadow-[0_4px_15px_rgba(37,99,235,0.4)] transform transition hover:-translate-y-1";
-                
-                document.getElementById('nav-overview-mobile').className = "flex flex-col items-center text-blue-600 transition transform hover:-translate-y-1";
-                document.getElementById('nav-overview-mobile').innerHTML = '<div class="bg-blue-100 p-2 rounded-xl mb-1 shadow-inner"><i class="fa-solid fa-chart-pie text-xl"></i></div><span class="text-[11px] font-bold">Overview</span>';
-            } else if(tabId === 'cashflow') {
-                document.getElementById('cashflow-section').classList.remove('hidden');
-                document.getElementById('nav-cashflow').className = "block p-3 bg-gradient-to-r from-blue-600 to-blue-500 text-white rounded-xl shadow-[0_4px_15px_rgba(37,99,235,0.4)] transform transition hover:-translate-y-1";
-                
-                document.getElementById('nav-cashflow-mobile').className = "flex flex-col items-center text-blue-600 transition transform hover:-translate-y-1";
-                document.getElementById('nav-cashflow-mobile').innerHTML = '<div class="bg-blue-100 p-2 rounded-xl mb-1 shadow-inner"><i class="fa-solid fa-money-bill-transfer text-xl"></i></div><span class="text-[11px] font-bold">Cash Flow</span>';
-            }
-        }
-
-        // --- 3. FUNGSI MENGAMBIL & MERENDER DATA ---
-        async function fetchAndUpdateData() {
-            try {
-                const response = await fetch(scriptURL);
-                const data = await response.json();
-                
-                let totalIncome = 0;
-                let totalExpense = 0;
-                let monthlyData = {}; 
-                let tableHTML = '';   
-
-                const reversedData = [...data].reverse();
-
-                reversedData.forEach(item => {
-                    const amount = parseFloat(item.amount) || 0; 
-                    
-                    if (item.type === 'Income') totalIncome += amount;
-                    if (item.type === 'Expense') totalExpense += amount;
-
-                    const dateObj = new Date(item.timestamp);
-                    if(!isNaN(dateObj.getTime())) {
-                        const monthKey = dateObj.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
-                        if (!monthlyData[monthKey]) monthlyData[monthKey] = { income: 0, expense: 0 };
-                        
-                        if (item.type === 'Income') monthlyData[monthKey].income += amount;
-                        if (item.type === 'Expense') monthlyData[monthKey].expense += amount;
-                        
-                        const formattedDate = dateObj.toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute:'2-digit' });
-                        
-                        // Badge 3D look
-                        const typeBadge = item.type === 'Income' 
-                            ? '<span class="bg-gradient-to-r from-green-400 to-green-500 text-white shadow-sm px-3 py-1 rounded-full text-xs font-bold border border-green-300">Pemasukan</span>' 
-                            : '<span class="bg-gradient-to-r from-red-400 to-red-500 text-white shadow-sm px-3 py-1 rounded-full text-xs font-bold border border-red-300">Pengeluaran</span>';
-                        
-                        tableHTML += `
-                            <tr class="hover:bg-blue-50/50 transition-colors">
-                                <td class="px-5 py-4 whitespace-nowrap text-sm text-gray-500 font-medium">${formattedDate}</td>
-                                <td class="px-5 py-4 whitespace-nowrap">${typeBadge}</td>
-                                <td class="px-5 py-4 text-sm text-gray-800 font-semibold">${item.category}</td>
-                                <td class="px-5 py-4 whitespace-nowrap text-sm text-right font-bold ${item.type === 'Income' ? 'text-green-600' : 'text-red-500'}">
-                                    Rp ${amount.toLocaleString('id-ID')}
-                                </td>
-                            </tr>
-                        `;
-                    }
-                });
-
-                const netWorth = totalIncome - totalExpense;
-                const totalKeseluruhan = totalIncome + totalExpense;
-                let pctIncome = "0";
-                let pctExpense = "0";
-                
-                if (totalKeseluruhan > 0) {
-                    pctIncome = ((totalIncome / totalKeseluruhan) * 100).toFixed(1).replace('.', ',');
-                    pctExpense = ((totalExpense / totalKeseluruhan) * 100).toFixed(1).replace('.', ',');
-                }
-                pieTitle.innerHTML = `<span class="text-green-600"><i class="fa-solid fa-circle-arrow-up mr-1"></i>${pctIncome}%</span> <span class="text-gray-300 mx-2">|</span> <span class="text-red-500"><i class="fa-solid fa-circle-arrow-down mr-1"></i>${pctExpense}%</span>`;
-
-                document.getElementById('income-display').innerText = 'Rp ' + totalIncome.toLocaleString('id-ID');
-                document.getElementById('expense-display').innerText = 'Rp ' + totalExpense.toLocaleString('id-ID');
-                document.getElementById('net-worth-display').innerHTML = '<i class="fa-solid fa-gem text-blue-500 mr-2"></i> Net Worth: Rp ' + netWorth.toLocaleString('id-ID');
-                
-                document.getElementById('table-body').innerHTML = tableHTML;
-
-                renderPieChart(totalIncome, totalExpense);
-                renderBarChart(monthlyData);
-
-            } catch (error) {
-                console.error("Gagal memuat data:", error);
-                document.getElementById('net-worth-display').innerHTML = '<i class="fa-solid fa-triangle-exclamation text-red-500 mr-2"></i> Gagal memuat data';
-            }
-        }
-
-        // --- 4. FUNGSI RENDER GRAFIK ---
-        // Setting global default chart.js untuk kesan modern
-        Chart.defaults.font.family = 'Inter, sans-serif';
-        Chart.defaults.color = '#64748b';
-
-        function renderPieChart(income, expense) {
-            const ctx = document.getElementById('pieChart').getContext('2d');
-            if (pieChartInstance) pieChartInstance.destroy(); 
-            
-            pieChartInstance = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: ['Pemasukan', 'Pengeluaran'],
-                    datasets: [{
-                        data: [income, expense],
-                        backgroundColor: [
-                            'rgba(16, 185, 129, 0.9)', // Emerald
-                            'rgba(244, 63, 94, 0.9)'  // Rose
-                        ],
-                        hoverBackgroundColor: [
-                            'rgba(52, 211, 153, 1)',
-                            'rgba(251, 113, 133, 1)'
-                        ],
-                        borderWidth: 4,
-                        borderColor: '#ffffff',
-                        hoverOffset: 8 // Efek pop-out 3D saat di-hover
-                    }]
-                },
-                options: { 
-                    responsive: true, 
-                    maintainAspectRatio: false,
-                    cutout: '65%',
-                    plugins: {
-                        legend: { position: 'bottom', labels: { padding: 20, usePointStyle: true, pointStyle: 'circle' } }
-                    },
-                    animation: { animateScale: true, animateRotate: true }
-                }
-            });
-        }
-
-        function renderBarChart(monthlyData) {
-            const ctx = document.getElementById('barChart').getContext('2d');
-            if (barChartInstance) barChartInstance.destroy();
-
-            const labels = Object.keys(monthlyData).reverse(); 
-            const incomeData = labels.map(month => monthlyData[month].income);
-            const expenseData = labels.map(month => monthlyData[month].expense);
-
-            // Membuat gradient untuk Bar Chart (Faux 3D Pillar)
-            const gradientBlue = ctx.createLinearGradient(0, 0, 0, 400);
-            gradientBlue.addColorStop(0, '#3b82f6');
-            gradientBlue.addColorStop(1, '#1e3a8a');
-
-            const gradientRed = ctx.createLinearGradient(0, 0, 0, 400);
-            gradientRed.addColorStop(0, '#f43f5e');
-            gradientRed.addColorStop(1, '#881337');
-
-            barChartInstance = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: labels,
-                    datasets: [
-                        { 
-                            label: 'Pemasukan', 
-                            data: incomeData, 
-                            backgroundColor: gradientBlue, 
-                            borderRadius: 6,
-                            borderSkipped: false,
-                            barPercentage: 0.6
-                        },
-                        { 
-                            label: 'Pengeluaran', 
-                            data: expenseData, 
-                            backgroundColor: gradientRed, 
-                            borderRadius: 6,
-                            borderSkipped: false,
-                            barPercentage: 0.6
-                        } 
-                    ]
-                },
-                options: { 
-                    responsive: true, 
-                    maintainAspectRatio: false,
-                    scales: { 
-                        y: { 
-                            beginAtZero: true, 
-                            grid: { color: 'rgba(0,0,0,0.04)', drawBorder: false } 
-                        },
-                        x: { 
-                            grid: { display: false, drawBorder: false } 
-                        }
-                    },
-                    plugins: {
-                        legend: { labels: { usePointStyle: true, pointStyle: 'rectRounded' } }
-                    },
-                    animation: { y: { duration: 1000, easing: 'easeOutQuart' } }
-                }
-            });
-        }
-
-        // --- 5. FUNGSI MENGIRIM DATA ---
-        form.addEventListener('submit', e => {
-            e.preventDefault();
-            btn.innerHTML = 'Menyimpan... <i class="fa-solid fa-spinner fa-spin ml-2"></i>';
-            btn.classList.add('opacity-80', 'cursor-not-allowed');
-            btn.disabled = true;
-            voiceBtn.disabled = true;
-
-            fetch(scriptURL, { method: 'POST', body: new FormData(form)})
-                .then(response => {
-                    showSuccessToast(); 
-                    form.reset(); 
-                    btn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-2"></i>Simpan';
-                    btn.classList.remove('opacity-80', 'cursor-not-allowed');
-                    btn.disabled = false;
-                    voiceBtn.disabled = false;
-                    
-                    fetchAndUpdateData(); 
-                })
-                .catch(error => {
-                    console.error('Error!', error.message);
-                    alert('Gagal menyimpan data.');
-                    btn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-2"></i>Simpan';
-                    btn.classList.remove('opacity-80', 'cursor-not-allowed');
-                    btn.disabled = false;
-                    voiceBtn.disabled = false;
-                });
-        });
-
-        fetchAndUpdateData();
-    </script>
+<script src="logika.js"></script>
+<script src="pemandangan.js"></script>
+<script src="aplikasi.js"></script>
 </body>
 </html>
